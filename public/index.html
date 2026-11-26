@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日のごはんルーレット</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>今日のごはんルーレット</h1>
+    <p class="description">今日のご飯、何にする？</p>
+
+    <section class="roulette">
+      <label for="genre">料理のジャンルを選んでください</label>
+
+      <select id="genre">
+        <option value="all">すべて</option>
+        <option value="japanese">和食</option>
+        <option value="western">洋食</option>
+        <option value="chinese">中華</option>
+      </select>
+
+      <button id="roulette-button">ルーレットを回す！</button>
+
+      <div class="result">
+        <p>今日のおすすめは...</p>
+        <h2 id="result-name">？？？</h2>
+        <p id="result-description">ルーレットを回してみよう！</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const genreSelect = document.getElementById("genre");
+    const rouletteButton = document.getElementById("roulette-button");
+    const resultName = document.getElementById("result-name");
+    const resultDescription = document.getElementById("result-description");
+    
+rouletteButton.addEventListener("click", async () => {
+  const genre = genreSelect.value;
+
+  // 抽選中はボタンを押せないようにする
+  rouletteButton.disabled = true;
+  rouletteButton.textContent = "抽選中...";
+
+  resultDescription.textContent = "";
+
+  try {
+    // サーバーに抽選をリクエスト
+    const response = await fetch(
+      `/api/roulette?genre=${genre}`
+    );
+
+    if (!response.ok) {
+      throw new Error("抽選に失敗しました");
+    }
+
+    const meal = await response.json();
+
+    // 抽選アニメーション
+    const animationMeals = [
+      "カレーライス",
+      "ラーメン",
+      "ハンバーグ",
+      "オムライス",
+      "チャーハン",
+      "唐揚げ定食"
+    ];
+
+    for (let i = 0; i < 15; i++) {
+      resultName.textContent =
+        animationMeals[i % animationMeals.length];
+
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    // 最終結果を表示
+    resultName.textContent = meal.name;
+    resultDescription.textContent = meal.description;
+
+  } catch (error) {
+    resultName.textContent = "エラーが発生しました";
+    console.error(error);
+
+  } finally {
+    // ボタンを再び押せるようにする
+    rouletteButton.disabled = false;
+    rouletteButton.textContent = "もう一度回す！";
+  }
+});
+
+  </script>
+</body>
+</html>
