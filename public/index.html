@@ -13,7 +13,6 @@
     <h1>今日のごはんルーレット</h1>
     <p class="description">今日のご飯、何にする？</p>
 
-
     <div class="main-layout">
 
       <!-- ルーレット -->
@@ -212,6 +211,7 @@
         });
       } catch (error) {
         resultName.textContent = "エラーが発生しました";
+        resultDescription.style.visibility = "visible";
         console.error(error);
 
       } finally {
