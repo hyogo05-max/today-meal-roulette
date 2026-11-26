@@ -1,35 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>今日のごはんルーレット</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <main class="container">
     <h1>今日のごはんルーレット</h1>
     <p class="description">今日のご飯、何にする？</p>
 
-    <section class="roulette">
-      <label for="genre">料理のジャンルを選んでください</label>
 
-      <select id="genre">
-        <option value="all">すべて</option>
-        <option value="japanese">和食</option>
-        <option value="western">洋食</option>
-        <option value="chinese">中華</option>
-      </select>
+    <div class="main-layout">
 
-      <button id="roulette-button">ルーレットを回す！</button>
+      <!-- ルーレット -->
+      <section class="roulette">
+        <label for="genre">料理のジャンルを選んでください</label>
 
-      <div class="result">
-        <p>今日のおすすめは...</p>
-        <h2 id="result-name">？？？</h2>
-        <p id="result-description">ルーレットを回してみよう！</p>
-      </div>
-    </section>
+        <select id="genre">
+          <option value="all">すべて</option>
+          <option value="japanese">和食</option>
+          <option value="western">洋食</option>
+          <option value="chinese">中華</option>
+        </select>
+
+        <button id="roulette-button">ルーレットを回す！</button>
+
+        <div class="result">
+          <p class="result-label">今日のおすすめは...</p>
+
+          <div class="image-area">
+            <img id="result-image" class="result-image" src="" alt="" hidden>
+            <div id="question-mark" class="question-mark">？</div>
+          </div>
+
+          <h2 id="result-name">？？？</h2>
+          <p id="result-description">ルーレットを回してみよう！</p>
+        </div>
+      </section>
+
+      <!-- 抽選履歴 -->
+      <section class="history">
+        <h2>これまでの抽選結果</h2>
+
+        <button id="reset-history-button">履歴をリセット</button>
+
+        <ul id="history-list">
+          <li>まだ抽選履歴はありません</li>
+        </ul>
+      </section>
+
+    </div>
+
   </main>
 
   <script>
@@ -37,60 +62,169 @@
     const rouletteButton = document.getElementById("roulette-button");
     const resultName = document.getElementById("result-name");
     const resultDescription = document.getElementById("result-description");
-    
-rouletteButton.addEventListener("click", async () => {
-  const genre = genreSelect.value;
+    const resultImage = document.getElementById("result-image");
+    const questionMark = document.getElementById("question-mark");
+    // 料理ごとの画像ファイルを管理する
+    const mealImages = {
+      "唐揚げ定食": "images/karaage.png",
+      "カツ丼": "images/katsudon.png",
+      "オムライス": "images/omurice.png",
+      "餃子定食": "images/gyoza.png",
+      "親子丼": "images/oyakodon.png",
+      "ハンバーグ": "images/hamburg.png",
+      "麻婆豆腐": "images/mapo-tofu.png",
+      "チャーハン": "images/fried-rice.png",
+      "焼き魚定食": "images/grilled-fish.png",
+      "ナポリタン": "images/napolitan.png",
+      "カレーライス": "images/curry.png",
+      "グラタン": "images/gratin.png",
+      "ドリア": "images/doria.png",
+      "ハヤシライス": "images/hayashi.png",
+      "ミートソースパスタ": "images/meat-sauce-pasta.png",
+      "チキン南蛮": "images/chicken-nanban.png",
+      "ビーフシチュー": "images/beef-stew.png",
+      "ピザ": "images/pizza.png",
+      "クリームパスタ": "images/cream-pasta.png",
+      "青椒肉絲": "images/chinjao-roast.png",
+      "回鍋肉": "images/hoikoro.png",
+      "天津飯": "images/tenshinhan.png",
+      "担々麺": "images/tantanmen.png",
+      "小籠包": "images/shoronpo.png",
+      "油淋鶏": "images/yurinchi.png",
+      "エビチリ": "images/ebi-chili.png",
+      "五目あんかけ焼きそば": "images/gomoku-yakisoba.png",
+      "酢豚": "images/subuta.png",
+      "うどん": "images/udon.png",
+      "お寿司": "images/sushi.png",
+      "牛丼": "images/gyudon.png",
+      "肉じゃが": "images/nikujaga.png",
+      "天ぷら定食": "images/tempura.png",
+      "生姜焼き定食": "images/shogayaki.png",
+      "味噌ラーメン": "images/miso-ramen.png",
+      "そば": "images/soba.png",
+    };
 
-  // 抽選中はボタンを押せないようにする
-  rouletteButton.disabled = true;
-  rouletteButton.textContent = "抽選中...";
+    // 抽選履歴を管理する
+    const historyList = document.getElementById("history-list");
+    const mealHistory = [];
+    const resetHistoryButton = document.getElementById("reset-history-button");
 
-  resultDescription.textContent = "";
+    // 履歴をリセットする
+    resetHistoryButton.addEventListener("click", () => {
+      mealHistory.length = 0;
 
-  try {
-    // サーバーに抽選をリクエスト
-    const response = await fetch(
-      `/api/roulette?genre=${genre}`
-    );
+      historyList.innerHTML = "<li>まだ抽選履歴はありません</li>";
+    });
 
-    if (!response.ok) {
-      throw new Error("抽選に失敗しました");
-    }
+    rouletteButton.addEventListener("click", async () => {
+      const genre = genreSelect.value;
 
-    const meal = await response.json();
+      // 抽選中はボタンを押せないようにする
+      rouletteButton.disabled = true;
+      rouletteButton.textContent = "抽選中...";
 
-    // 抽選アニメーション
-    const animationMeals = [
-      "カレーライス",
-      "ラーメン",
-      "ハンバーグ",
-      "オムライス",
-      "チャーハン",
-      "唐揚げ定食"
-    ];
+      // 前回の料理画像を隠して「？」を表示
+      resultImage.hidden = true;
+      questionMark.hidden = false;
 
-    for (let i = 0; i < 15; i++) {
-      resultName.textContent =
-        animationMeals[i % animationMeals.length];
+      // ？のアニメーションを開始
+      questionMark.classList.add("spinning");
 
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
+      // 前回の説明文を隠す（表示領域は残す）
+      resultDescription.style.visibility = "hidden";
 
-    // 最終結果を表示
-    resultName.textContent = meal.name;
-    resultDescription.textContent = meal.description;
+      try {
+        // サーバーに抽選をリクエスト
+        const response = await fetch(
+          `/api/roulette?genre=${genre}`
+        );
 
-  } catch (error) {
-    resultName.textContent = "エラーが発生しました";
-    console.error(error);
+        if (!response.ok) {
+          throw new Error("抽選に失敗しました");
+        }
 
-  } finally {
-    // ボタンを再び押せるようにする
-    rouletteButton.disabled = false;
-    rouletteButton.textContent = "もう一度回す！";
-  }
-});
+        const meal = await response.json();
+
+        // 当選した料理の画像だけ先読みする
+        const imagePath = mealImages[meal.name];
+
+        if (imagePath) {
+          const preloadImage = new Image();
+          preloadImage.src = imagePath;
+        }
+
+        // 抽選アニメーション
+        const animationMeals = [
+          "カレーライス",
+          "ラーメン",
+          "ハンバーグ",
+          "オムライス",
+          "チャーハン",
+          "唐揚げ定食"
+        ];
+
+        for (let i = 0; i < 15; i++) {
+          resultName.textContent =
+            animationMeals[i % animationMeals.length];
+
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        // 最終結果を表示
+        resultName.textContent = meal.name;
+        resultDescription.textContent = meal.description;
+        resultDescription.style.visibility = "visible";
+
+        if (imagePath) {
+          resultImage.src = imagePath;
+          resultImage.alt = meal.name;
+          resultImage.hidden = false;
+          questionMark.hidden = true;
+        } else {
+          resultImage.hidden = true;
+          questionMark.hidden = false;
+        }
+        // 抽選結果を履歴に追加
+        mealHistory.unshift(meal);
+
+        // 履歴は最新5件まで保存
+        if (mealHistory.length > 5) {
+          mealHistory.pop();
+        }
+
+        // 履歴を画面に表示
+        historyList.textContent = "";
+
+        mealHistory.forEach((item, index) => {
+          const li = document.createElement("li");
+
+          const genreNames = {
+            japanese: "和食",
+            western: "洋食",
+            chinese: "中華"
+          };
+
+          const genreName = genreNames[item.genre] || "その他";
+
+          li.textContent = `${index + 1}. ${item.name}（${genreName}）`;
+
+          historyList.appendChild(li);
+        });
+      } catch (error) {
+        resultName.textContent = "エラーが発生しました";
+        console.error(error);
+
+      } finally {
+        // ？のアニメーションを停止
+        questionMark.classList.remove("spinning");
+
+        // ボタンを再び押せるようにする
+        rouletteButton.disabled = false;
+        rouletteButton.textContent = "もう一度回す！";
+      }
+    });
 
   </script>
 </body>
+
 </html>

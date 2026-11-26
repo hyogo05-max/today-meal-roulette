@@ -1,62 +1,83 @@
-
+/* 全要素の幅・高さの計算方法を統一 */
 * {
   box-sizing: border-box;
 }
 
+/* ページ全体の設定 */
 body {
   margin: 0;
   min-height: 100vh;
   font-family: sans-serif;
-  background: #fff8ed;
-  color: #44352b;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 24px;
+  background: #2f9039;
+  color: #9b8577;
+  padding: 16px;
+  overflow-x: hidden;
 }
 
+/* コンテンツ全体の幅を広げる
+   変更前：最大500px
+   変更後：最大1200px */
 .container {
   width: 100%;
-  max-width: 500px;
+  max-width: 1200px;
+  margin: 0 auto;
   text-align: center;
 }
 
+/* タイトル */
 h1 {
-  font-size: 30px;
+  font-size: 40px;
   color: #d66b35;
+  margin: 10px 0;
 }
 
+/* タイトル下の案内文 */
 .description {
-  color: #806e5e;
-  margin-bottom: 30px;
+  color: #202f55;
+  font-size: 18px;
+  margin-bottom: 20px;
+  line-height: 1.5;
 }
 
+/* ルーレットと履歴を横並びにする
+   左側を広く、右側を少し狭くする */
+.main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ルーレット部分の背景・余白 */
 .roulette {
   background: white;
-  padding: 30px 24px;
+  padding: 20px;
   border-radius: 18px;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 }
 
+/* ジャンル選択の説明 */
 label {
   display: block;
   margin-bottom: 12px;
   font-weight: bold;
 }
 
+/* ジャンル選択メニュー */
 select {
   width: 100%;
   padding: 12px;
   border: 1px solid #ddd;
   border-radius: 8px;
   font-size: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   background: white;
 }
 
+/* ボタンの基本デザイン */
 button {
   width: 100%;
-  padding: 15px;
+  padding: 14px;
   border: none;
   border-radius: 10px;
   background: #e9854d;
@@ -66,50 +87,435 @@ button {
   cursor: pointer;
 }
 
+/* ボタンにマウスを乗せたときの色 */
 button:hover {
   background: #d66b35;
 }
 
-.result {
-  margin-top: 28px;
-  padding: 20px;
-  background: #fff3e5;
-  border-radius: 12px;
-}
-
-.result p {
-  color: #806e5e;
-}
-
-.result h2 {
-  font-size: 28px;
-  color: #d66b35;
-  margin-bottom: 5px;
-}
-
-@media (max-width: 480px) {
-  h1 {
-    font-size: 25px;
-  }
-}
-
-#result-description {
-  font-size: 14px;
-  color: #806e5e;
-  margin-top: 12px;
-  line-height: 1.6;
-}
-
+/* 抽選中など、ボタンが無効のとき */
 button:disabled {
   background: #c5a18c;
   cursor: not-allowed;
   opacity: 0.8;
 }
 
+/* 抽選結果の表示エリア */
+.result {
+  margin-top: 20px;
+  padding: 14px;
+  background: #fff3e5;
+  border-radius: 12px;
+}
+
+/* 「今日のおすすめは...」の文字 */
+.result-label {
+  font-size: 18px;
+  line-height: 1.5;
+  color: #b80909bc;
+  margin: 5px 0;
+}
+
+/* 料理名 */
 .result h2 {
+  font-size: 26px;
+  color: #d66b35;
+  margin: 10px 0 5px;
   transition: transform 0.2s;
 }
 
+/* 長い料理名が表示枠からはみ出さないようにする */
 #result-name {
   overflow-wrap: anywhere;
+}
+
+/* 料理の説明文 */
+#result-description {
+  font-size: 16px;
+  color: #0b0038;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+/* hidden属性が付いている要素は表示しない */
+.result-image[hidden],
+.question-mark[hidden] {
+  display: none !important;
+}
+
+/* 抽選履歴の表示エリア
+   横並びにするため、上側の余白を0にする */
+.history {
+  margin-top: 0;
+  padding: 20px;
+  background: #fffaf5;
+  border-radius: 12px;
+  text-align: left;
+}
+
+/* 抽選履歴のタイトル */
+.history h2 {
+  font-size: 18px;
+  color: #5c4033;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+/* 抽選履歴のリスト */
+#history-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* 履歴の各項目 */
+#history-list li {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: white;
+  border-radius: 8px;
+  border-left: 4px solid #e89b5b;
+  color: #5c4033;
+  font-size: 14px;
+}
+
+/* 最後の履歴項目の下余白をなくす */
+#history-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* タブレットなど画面幅850px以下では縦並びにする */
+@media (max-width: 850px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .history {
+    margin-top: 0;
+  }
+}
+/* スマートフォン向けの表示調整 */
+@media (max-width: 600px) {
+
+  body {
+    padding: 6px;
+  }
+
+  h1 {
+    font-size: 20px;
+    white-space: normal;
+    margin: 5px 0;
+  }
+
+  .description {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .roulette {
+    padding: 8px;
+  }
+
+  .result {
+    margin-top: 6px;
+    padding: 8px;
+  }
+
+  .result-label {
+    font-size: 14px;
+    margin: 3px 0;
+  }
+
+  .image-area {
+    height: 75px;
+    min-height: 75px;
+    margin: 4px auto;
+  }
+
+  .question-mark {
+    font-size: 60px;
+  }
+
+  .result h2 {
+    font-size: 18px;
+    margin: 5px 0;
+  }
+
+  #result-description {
+    font-size: 12px;
+    margin-top: 5px;
+    margin-bottom: 8px;
+  }
+
+  .history {
+    padding: 12px;
+  }
+
+  .history h2 {
+    margin-bottom: 8px;
+  }
+
+  #history-list li {
+    padding: 8px;
+    margin-bottom: 5px;
+  }
+  h1 {
+    margin-bottom: 0;
+  }
+
+  .description {
+    margin-top: 0;
+  }
+}
+
+  /* 画面の左右の余白を小さくする */
+  body {
+    padding: 12px;
+  }
+
+  /* タイトルが横にはみ出さないようにする */
+  h1 {
+    font-size: 26px;
+    white-space: normal;
+  }
+
+  /* 案内文をスマートフォン向けの大きさにする */
+  .description {
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* ルーレット内部の余白を調整 */
+  .roulette {
+    padding: 18px 14px;
+  }
+
+  /* 結果表示部分の余白を調整 */
+  .result {
+    padding: 12px;
+  }
+
+  /* 料理名の文字サイズを調整 */
+  .result h2 {
+    font-size: 24px;
+  }
+
+  /* 案内文と料理の説明文を調整 */
+  .result-label,
+  #result-description {
+    font-size: 16px;
+  }
+
+  /* 履歴部分の余白を調整 */
+  .history {
+    padding: 16px;
+  }
+}
+
+
+/* パソコン表示だけ文字を大きくする */
+@media (min-width: 851px) {
+
+  /* 「今日のご飯、何にする？」 */
+  .description {
+    font-size: 22px;
+  }
+
+  /* 「今日のおすすめは...」 */
+  .result-label {
+    font-size: 22px;
+  }
+
+  /* 抽選結果後の料理の説明文 */
+  #result-description {
+    font-size: 20px;
+  }
+
+}
+
+/* ルーレット中の？のアニメーション */
+.question-mark.spinning {
+  animation: questionBounce 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes questionBounce {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.25);
+  }
+}
+
+/* 料理画像と？の共通表示エリア */
+.image-area {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  min-height: 160px;
+  box-sizing: border-box;
+  margin: 12px auto;
+  flex-shrink: 0;
+}
+
+/* 抽選結果の料理画像 */
+.result-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 240px;
+  height: 100%;
+  margin: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* 抽選前・抽選中の？ */
+.question-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 80px;
+  font-weight: bold;
+  color: #f4a261;
+  line-height: 1;
+  margin: 0;
+}
+
+/* 画面の高さが限られるスマートフォン向け */
+@media (max-width: 400px) {
+
+  body {
+    padding: 4px;
+  }
+
+  h1 {
+    font-size: 26px;
+    margin: 2px 0;
+  }
+
+  .description {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+
+  .roulette {
+    padding: 6px;
+  }
+
+  .roulette label {
+    margin-bottom: 5px;
+  }
+
+  .roulette select {
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+
+  .roulette button {
+    padding: 10px;
+  }
+
+  .result {
+    margin-top: 5px;
+    padding: 6px;
+  }
+
+  .result-label {
+    font-size: 17px;
+    margin: 2px 0;
+  }
+
+  .image-area {
+    height: 115px;
+    min-height: 115px;
+    margin: 3px auto;
+  }
+
+  .question-mark {
+    font-size: 75px;
+  }
+
+  .result h2 {
+    font-size: 18px;
+    margin: 3px 0;
+  }
+
+  #result-description {
+    font-size: 17px;
+    margin-top: 5px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+    h1 {
+    margin-bottom: 0;
+  }
+
+  .description {
+    margin-top: 0;
+  }
+}
+
+/* PC版の表示を少しだけ大きくする */
+@media (min-width: 851px) {
+  h1 {
+  margin-bottom: 0;
+}
+
+.description {
+  margin-top: 0;
+}
+  .description {
+  font-size: 25px;
+}
+  .roulette label {
+    font-size: 20px;
+  }
+
+  select {
+    font-size: 18px;
+    padding: 10px;
+  }
+
+  button {
+    font-size: 20px;
+    padding: 10px;
+  }
+
+  .result {
+    padding: 16px;
+  }
+
+  .result-label {
+    font-size: 26px;
+  }
+
+  .image-area {
+    height: 180px;
+    min-height: 180px;
+  }
+
+  .result-image {
+    max-width: 260px;
+  }
+
+  .result h2 {
+    font-size: 32px;
+  }
+
+  #result-description {
+    font-size: 24px;
+  }
+}
+
+.roulette label {
+  color: #c47742;
 }
