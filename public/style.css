@@ -1,4 +1,3 @@
-
 /* ==============================
    1. 共通設定
 ============================== */
@@ -12,10 +11,10 @@
 body {
   margin: 0;
   min-height: 100vh;
+  padding: 12px;
   font-family: sans-serif;
   background: #2f9039;
   color: #9b8577;
-  padding: 12px;
   overflow-x: hidden;
 }
 
@@ -36,16 +35,17 @@ h1 {
 
 /* タイトル下の案内文 */
 .description {
-  color: #202f55;
+  color: #d1e142;
   font-size: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 4px;
   line-height: 1.5;
 }
 
 /* ==============================
-   2. ルーレット部分
+   2. 全体レイアウト
 ============================== */
 
+/* ルーレットと右側パネル */
 .main-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
@@ -53,14 +53,28 @@ h1 {
   align-items: start;
 }
 
-.roulette {
-  background: white;
+/* 右側の料理一覧と抽選履歴 */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ルーレットと料理一覧の共通枠 */
+.roulette,
+.meal-list-section {
+  background: #fffaf5;
   padding: 18px 14px;
   border-radius: 18px;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* ジャンル選択 */
+/* ==============================
+   3. ジャンル選択・ボタン
+============================== */
+
+/* ジャンル選択ラベル */
 label {
   display: block;
   margin-bottom: 12px;
@@ -82,7 +96,7 @@ select {
   background: white;
 }
 
-/* 抽選ボタン */
+/* ボタン共通 */
 button {
   width: 100%;
   padding: 14px;
@@ -106,7 +120,7 @@ button:disabled {
 }
 
 /* ==============================
-   3. 抽選結果
+   4. 抽選結果
 ============================== */
 
 .result {
@@ -148,7 +162,7 @@ button:disabled {
 }
 
 /* ==============================
-   4. 料理画像・アニメーション
+   5. 料理画像・アニメーション
 ============================== */
 
 /* 画像と？の共通表示エリア */
@@ -164,10 +178,7 @@ button:disabled {
 /* 料理画像 */
 .result-image {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
   max-width: 240px;
   height: 100%;
@@ -179,8 +190,7 @@ button:disabled {
 /* 抽選前・抽選中の？ */
 .question-mark {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: flex;
@@ -209,7 +219,7 @@ button:disabled {
 }
 
 /* ==============================
-   5. 抽選履歴
+   6. 抽選履歴
 ============================== */
 
 .history {
@@ -248,21 +258,161 @@ button:disabled {
 }
 
 /* ==============================
-   6. タブレット・スマートフォン
+   7. 料理一覧
 ============================== */
 
-@media (max-width: 850px) {
-  .main-layout {
-    grid-template-columns: 1fr;
+/* 料理一覧の表示領域 */
+.meal-list-section {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+/* 料理一覧の見出し */
+.meal-list-section h2 {
+  color: #323131f2;
+  font-size: 30px;
+  margin: 0.2em 0;
+}
+
+/* 料理一覧の表示切り替えボタン */
+#toggle-meal-list-button {
+  width: 160px;
+  padding: 10px 12px;
+  display: inline-block;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 18px;
+}
+
+/* 閉じているときは非表示 */
+#meal-list-container[hidden] {
+  display: none;
+}
+
+/* 料理一覧のジャンルラベル */
+.meal-list-section label {
+  color: #323131f2;
+  font-size: 18px;
+  margin: 0.2em 0;
+}
+
+/* 料理一覧のジャンル選択 */
+#meal-list-genre {
+  width: 120px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 14px;
+  padding: 6px;
+  margin: 0.2em 0;
+}
+
+/* 料理の件数 */
+.meal-list-count {
+  font-size: 18px;
+  font-weight: bold;
+  color: #323131f2;
+  margin: 0;
+}
+
+/* 料理一覧のグリッド */
+.meal-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 15px;
+  margin-top: 0;
+}
+
+/* 料理カード */
+.meal-card {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  text-align: center;
+  background-color: white;
+}
+
+/* 料理画像 */
+.meal-list-image {
+  width: 100%;
+  height: 90px;
+  object-fit: contain;
+}
+
+/* 料理名 */
+.meal-card h3 {
+  font-size: 16px;
+  margin: 5px 0 2px;
+}
+
+/* 料理の説明 */
+.meal-card p {
+  font-size: 13px;
+  margin: 0;
+  color: #100101;
+}
+
+/* 料理一覧のフェードイン */
+.fade-in {
+  animation: fadeIn 0.1s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 
-  .history {
-    margin-top: 0;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* 幅600px以下 */
+/* ==============================
+   8. タブレット・スマートフォン
+============================== */
+
+@media (max-width: 850px) {
+
+  /* 縦並びに変更 */
+  .main-layout {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+
+  /* 右側パネルの枠組みを解除 */
+  .side-panel {
+    display: contents;
+  }
+
+  /* 表示順を指定 */
+  .meal-list-section {
+    order: -1;
+  }
+
+  .roulette {
+    order: 0;
+  }
+
+  .history {
+    order: 1;
+    margin-top: 0;
+  }
+
+  /* スマホ・タブレットの料理一覧 */
+@media (max-width: 850px) {
+  .meal-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+}
+
+/* ==============================
+   9. スマートフォン
+============================== */
+
 @media (max-width: 600px) {
+
   body {
     padding: 12px;
   }
@@ -318,10 +468,11 @@ button:disabled {
 }
 
 /* ==============================
-   7. 小さいスマートフォン
+   10. 小さいスマートフォン
 ============================== */
 
 @media (max-width: 400px) {
+
   body {
     padding: 4px;
   }
@@ -384,20 +535,36 @@ button:disabled {
     margin-bottom: 4px;
     line-height: 1.4;
   }
+
+  /* 料理一覧の見出し */
+  .meal-list-section h2 {
+    font-size: 20px;
+    margin: 0.1em 0;
+  }
+
+  /* 料理一覧ボタン */
+  #toggle-meal-list-button {
+    width: 120px;
+    font-size: 12px;
+    padding: 8px 10px;
+  }
 }
 
 /* ==============================
-   8. パソコン
+   11. パソコン
 ============================== */
 
 @media (min-width: 851px) {
+
   h1 {
+    font-size: 30px;
     margin-bottom: 0;
   }
 
   .description {
-    font-size: 25px;
+    font-size: 24px;
     margin-top: 0;
+    margin-bottom: 10px;
   }
 
   .roulette label {
@@ -437,5 +604,32 @@ button:disabled {
 
   #result-description {
     font-size: 24px;
+  }
+}
+
+/* ==============================
+   12. PCで料理一覧を全画面表示
+============================== */
+
+@media (min-width: 851px) {
+
+  /* 全画面表示中は背景のスクロールを禁止 */
+  body.meal-list-fullscreen {
+    overflow: hidden;
+  }
+
+  /* 料理一覧を画面いっぱいに表示 */
+  body.meal-list-fullscreen .meal-list-section {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 100vh;
+    margin: 0;
+    padding: 30px;
+    overflow-y: auto;
+    background: #2f9039;
+    border-radius: 0;
+    box-shadow: none;
   }
 }

@@ -13,6 +13,7 @@
     <h1>今日のごはんルーレット</h1>
     <p class="description">今日のご飯、何にする？</p>
 
+
     <div class="main-layout">
 
       <!-- ルーレット -->
@@ -41,17 +42,47 @@
         </div>
       </section>
 
-      <!-- 抽選履歴 -->
-      <section class="history">
-        <h2>これまでの抽選結果</h2>
+      <!-- 右側のパネル -->
+      <div class="side-panel">
 
-        <button id="reset-history-button">履歴をリセット</button>
+        <!-- 料理一覧 -->
+        <section class="meal-list-section">
+          <h2>料理一覧</h2>
 
-        <ul id="history-list">
-          <li>まだ抽選履歴はありません</li>
-        </ul>
-      </section>
+          <button id="toggle-meal-list-button">
+            料理一覧を見る
+          </button>
 
+          <div id="meal-list-container" hidden>
+            <label for="meal-list-genre">ジャンルで絞り込む</label>
+
+            <select id="meal-list-genre">
+              <option value="all">すべて</option>
+              <option value="japanese">和食</option>
+              <option value="western">洋食</option>
+              <option value="chinese">中華</option>
+            </select>
+
+            <p id="meal-list-count" class="meal-list-count"></p>
+
+            <div id="meal-list" class="meal-list">
+              料理一覧を読み込んでいます...
+            </div>
+          </div>
+        </section>
+
+        <!-- 抽選履歴 -->
+        <section class="history">
+          <h2>これまでの抽選結果</h2>
+
+          <button id="reset-history-button">履歴をリセット</button>
+
+          <ul id="history-list">
+            <li>まだ抽選履歴はありません</li>
+          </ul>
+        </section>
+
+      </div>
     </div>
 
   </main>
@@ -101,6 +132,15 @@
       "生姜焼き定食": "images/shogayaki.png",
       "味噌ラーメン": "images/miso-ramen.png",
       "そば": "images/soba.png",
+      "サバの味噌煮定食": "images/saba-misoni.png",
+      "すき焼き": "images/sukiyaki.png",
+      "お好み焼き": "images/okonomiyaki.png",
+      "たこ焼き": "images/takoyaki.png",
+      "カキフライ": "images/kaki-fry.png",
+      "ポークソテー": "images/pork-saute.png",
+      "ハンバーガー": "images/hamburger.png",
+      "ナスの味噌炒め": "images/nasu-miso.png",
+      "麻辣湯": "images/malatang.png",
     };
 
     // 抽選履歴を管理する
@@ -114,6 +154,112 @@
 
       historyList.innerHTML = "<li>まだ抽選履歴はありません</li>";
     });
+
+    // 料理一覧を取得して表示する
+    const mealList = document.getElementById("meal-list");
+    const mealListGenre = document.getElementById("meal-list-genre");
+
+    // 料理一覧の表示・非表示を切り替える
+    const toggleMealListButton = document.getElementById(
+      "toggle-meal-list-button"
+    );
+    const mealListContainer = document.getElementById(
+      "meal-list-container"
+    );
+
+    toggleMealListButton.addEventListener("click", () => {
+      mealListContainer.hidden = !mealListContainer.hidden;
+
+      const isOpen = !mealListContainer.hidden;
+
+      toggleMealListButton.textContent = isOpen
+        ? "料理一覧を閉じる"
+        : "料理一覧を見る";
+
+      // PCの場合だけ全画面表示に切り替える
+      if (window.innerWidth > 850) {
+        document.body.classList.toggle("meal-list-fullscreen", isOpen);
+      }
+    });
+
+    let allMeals = [];
+
+    async function loadMeals() {
+      try {
+        const response = await fetch("/api/meals");
+
+        if (!response.ok) {
+          throw new Error("料理一覧の取得に失敗しました");
+        }
+
+        allMeals = await response.json();
+
+        displayMeals();
+      } catch (error) {
+        mealList.textContent = "料理一覧を読み込めませんでした。";
+        console.error(error);
+      }
+    }
+
+    // 料理一覧を画面に表示する
+    function displayMeals() {
+      const genre = mealListGenre.value;
+
+      const filteredMeals =
+        genre === "all"
+          ? allMeals
+          : allMeals.filter((meal) => meal.genre === genre);
+
+      // 現在のジャンルと料理の件数を表示
+      const genreNames = {
+        all: "すべて",
+        japanese: "和食",
+        western: "洋食",
+        chinese: "中華"
+      };
+
+      document.getElementById("meal-list-count").textContent =
+        `${genreNames[genre]}：${filteredMeals.length}品表示中`;
+
+      mealList.innerHTML = "";
+
+      filteredMeals.forEach((meal) => {
+        const card = document.createElement("div");
+        card.className = "meal-card";
+
+        const image = document.createElement("img");
+        image.src = mealImages[meal.name] || "";
+        image.alt = meal.name;
+        image.className = "meal-list-image";
+
+        if (!mealImages[meal.name]) {
+          image.hidden = true;
+        }
+
+        const name = document.createElement("h3");
+        name.textContent = meal.name;
+
+        const description = document.createElement("p");
+        description.textContent = meal.description;
+
+        card.appendChild(image);
+        card.appendChild(name);
+        card.appendChild(description);
+
+        mealList.appendChild(card);
+      });
+
+      // 料理一覧にフェードインアニメーションを適用
+      mealList.classList.remove("fade-in");
+      void mealList.offsetWidth;
+      mealList.classList.add("fade-in");
+    }
+
+    // ジャンルを変更したら一覧を更新する
+    mealListGenre.addEventListener("change", displayMeals);
+
+    // ページを開いたときに料理一覧を取得する
+    loadMeals();
 
     rouletteButton.addEventListener("click", async () => {
       const genre = genreSelect.value;
@@ -154,19 +300,15 @@
 
         // 抽選アニメーション
         const animationMeals = [
-          "カレーライス",
-          "ラーメン",
-          "ハンバーグ",
-          "オムライス",
-          "チャーハン",
-          "唐揚げ定食"
+          "オムライス","親子丼","ナポリタン","天津飯","ピザ","お寿司",
+          "ハンバーグ","青椒肉絲","カレーライス","回鍋肉","ハンバーガー","すき焼き"
         ];
 
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < 24; i++) {
           resultName.textContent =
             animationMeals[i % animationMeals.length];
 
-          await new Promise(resolve => setTimeout(resolve, 100));
+          await new Promise(resolve => setTimeout(resolve, 60));
         }
 
         // 最終結果を表示
